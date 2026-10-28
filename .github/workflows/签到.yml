@@ -2,7 +2,7 @@ name: 签到
 on:
   workflow_dispatch:
   schedule:
-    - cron: '10 17 * * *'
+    - cron: "00 06 * * *"
 permissions:
   contents: read
   actions: write
@@ -17,7 +17,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: 'npm'
+          cache: "npm"
           cache-dependency-path: ./api/package-lock.json
       - name: 缓存依赖
         id: cache-npm
@@ -30,6 +30,12 @@ jobs:
       - name: 安装依赖
         run: npm run install
         if: ${{ steps.cache-npm.outputs.cache-hit != 'true' }}
+      - name: Add Random Waiting Time
+        if: github.event_name == 'schedule'
+        uses: AliSajid/random-wait-action@f9109712daa7a8103f7be16b68634b9d376587a7 # v2.4.1
+        with:
+          minimum: 1
+          maximum: 15
       - name: 执行签到
         run: npm run main
         env:
